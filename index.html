@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kodbud Chatbot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            background: #000000;
+        }
+
+        /* Logo at top-left */
+        .logo {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1002;
+            height: 50px;
+        }
+
+        .logo img {
+            height: 50px;
+            width: auto;
+        }
+
+        #particles-js {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: #000000;
+        }
+
+        #particles-js canvas {
+            display: block;
+           
+            height: 100%;
+            width: 100%;
+        }
+
+        .content {
+            position: fixed;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            padding: 20px;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            color: #ffffff;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        p {
+            font-size: 1.2rem;
+            max-width: 600px;
+            line-height: 1.6;
+            color: #cccccc;
+        }
+
+        .btn {
+            margin-top: 30px;
+            padding: 15px 40px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #000000;
+            background: #ffffff;
+            border: 2px solid #ffffff;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.3);
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .chatbot-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #ffffff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 255, 255, 0.2);
+            z-index: 1001;
+            transition: transform 0.3s ease;
+        }
+
+        .chatbot-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        .chatbot-toggle svg {
+            width: 30px;
+            height: 30px;
+            fill: #000000;
+        }
+
+        .chatbot-container {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 380px;
+            max-width: 90vw;
+            height: 500px;
+            background: #1a1a1a;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            z-index: 1001;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid #333333;
+        }
+
+        .chatbot-container.active {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: #ffffff;
+            padding: 15px 20px;
+            color: #000000;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 15px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .bot-message {
+            background: #333333;
+            color: #ffffff;
+            align-self: flex-start;
+            border-bottom-left-radius: 3px;
+        }
+
+        .user-message {
+            background: #ffffff;
+            color: #000000;
+            align-self: flex-end;
+            border-bottom-right-radius: 3px;
+        }
+
+        .menu-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .menu-btn {
+            padding: 8px 14px;
+            background: transparent;
+            border: 1px solid #666666;
+            border-radius: 20px;
+            color: #ffffff;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .menu-btn:hover {
+            background: #ffffff;
+            color: #000000;
+            transform: translateY(-2px);
+        }
+
+        .chatbot-input {
+            padding: 15px;
+            border-top: 1px solid #333333;
+            display: flex;
+            gap: 10px;
+        }
+
+        .chatbot-input input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #444444;
+            border-radius: 25px;
+            background: #222222;
+            color: #ffffff;
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .chatbot-input input::placeholder {
+            color: #666666;
+        }
+
+        .chatbot-input input:focus {
+            border-color: #ffffff;
+        }
+
+        .chatbot-input button {
+            width: 45px;
+            height: 45px;
+            background: #ffffff;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s ease;
+        }
+
+        .chatbot-input button:hover {
+            transform: scale(1.1);
+        }
+
+        .chatbot-input button svg {
+            width: 20px;
+            height: 20px;
+            fill: #000000;
+        }
+    </style>
+</head>
+<body>
+    <!-- Logo at top-left -->
+    <div class="logo">
+        <img src="https://kodbud.in/assets/logo.png" alt="Kodbud Logo" onerror="this.style.display='none'">
+    </div>
+
+    <div id="particles-js"></div>
+
+    <div class="content">
+        <h1>KODBUD SOLUTIONS</h1>
+        <p>Chat with our AI assistant to learn about our services, internships, and more.</p>
+        <button class="btn" onclick="toggleChatbot()">Start Chat</button>
+    </div>
+
+    <div class="chatbot-toggle" onclick="toggleChatbot()">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+        </svg>
+    </div>
+
+    <div class="chatbot-container" id="chatbot">
+        <div class="chatbot-header">Kodbud Chatbot</div>
+        <div class="chatbot-messages" id="chatbot-messages">
+            <div class="message bot-message">
+                Welcome! Choose an option:
+                <div class="menu-options">
+                    <button class="menu-btn" onclick="handleMenuClick('1')">1. About</button>
+                    <button class="menu-btn" onclick="handleMenuClick('2')">2. Services</button>
+                    <button class="menu-btn" onclick="handleMenuClick('3')">3. Internships</button>
+                    <button class="menu-btn" onclick="handleMenuClick('4')">4. Contact</button>
+                    <button class="menu-btn" onclick="handleMenuClick('5')">5. Why Us</button>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="user-input" placeholder="Type your message..." onkeypress="handleKeyPress(event)">
+            <button onclick="sendMessage()">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script src="particles.js/particles.min.js"></script>
+    
+    <script>
+        // Initialize particles when DOM is ready and script is loaded
+        function initParticles() {
+            if (!window.particlesJS) {
+                console.error('particles.js failed to load');
+                return;
+            }
+            
+            try {
+                particlesJS('particles-js', {
+                    particles: {
+                        number: { value: 80, density: { enable: true, value_area: 800 } },
+                        color: { value: '#ffffff' },
+                        shape: { type: 'circle' },
+                        opacity: { value: 0.6, random: true, anim: { enable: true, speed: 0.5 } },
+                        size: { value: 3, random: true, anim: { enable: false } },
+                        line_linked: {
+                            enable: true,
+                            distance: 150,
+                            color: '#ffffff',
+                            opacity: 0.3,
+                            width: 1
+                        },
+                        move: {
+                            enable: true,
+                            speed: 1,
+                            direction: 'none',
+                            random: true,
+                            straight: false,
+                            out_mode: 'bounce',
+                            bounce: false,
+                            attract: { enable: false }
+                        }
+                    },
+                    interactivity: {
+                        detect_on: 'canvas',
+                        events: {
+                            onhover: { enable: true, mode: 'grab' },
+                            onclick: { enable: true, mode: 'push' },
+                            resize: true
+                        },
+                        modes: {
+                            grab: { distance: 200, line_linked: { opacity: 0.5 } },
+                            bubble: { distance: 200, size: 30, duration: 1 },
+                            repulse: { distance: 100 },
+                            push: { particles_nb: 4 },
+                            remove: { particles_nb: 2 }
+                        }
+                    },
+                    retina_detect: true
+                });
+                console.log('Particles animation started');
+            } catch (e) {
+                console.error('Error initializing particles:', e);
+            }
+        }
+        
+        // Wait for page to fully load
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initParticles);
+        } else {
+            initParticles();
+        }
+        
+        // Also try on window load
+        window.addEventListener('load', initParticles);
+    </script>
+
+    <script>
+        const API_URL = '/api/chat';
+        let isLoading = false;
+
+        function toggleChatbot() {
+            document.getElementById('chatbot').classList.toggle('active');
+        }
+
+        function handleMenuClick(choice) {
+            addMessage('User', choice);
+            sendMessageToBackend(choice);
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') sendMessage();
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('user-input');
+            const msg = input.value.trim();
+            if (msg && !isLoading) {
+                addMessage('User', msg);
+                input.value = '';
+                sendMessageToBackend(msg);
+            }
+        }
+
+        function sendMessageToBackend(msg) {
+            if (isLoading) return;
+            isLoading = true;
+
+            const container = document.getElementById('chatbot-messages');
+            const loading = document.createElement('div');
+            loading.className = 'message bot-message';
+            loading.id = 'loading-msg';
+            loading.textContent = 'Bot is thinking...';
+            container.appendChild(loading);
+            container.scrollTop = container.scrollHeight;
+
+            fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg })
+            })
+            .then(r => r.json())
+            .then(data => {
+                const loading = document.getElementById('loading-msg');
+                if (loading) loading.remove();
+                
+                if (data.success) {
+                    const showMenu = ['1', '2', '3', '4', '5'].includes(msg.trim());
+                    addMessage('Bot', data.response, showMenu);
+                } else {
+                    addMessage('Bot', 'Error: ' + (data.error || 'Unknown error'));
+                }
+                isLoading = false;
+            })
+            .catch(err => {
+                const loading = document.getElementById('loading-msg');
+                if (loading) loading.remove();
+                addMessage('Bot', 'Error connecting to server. Make sure it\'s running on port 5000.');
+                isLoading = false;
+            });
+        }
+
+        function addMessage(sender, text, showMenu = false) {
+            const container = document.getElementById('chatbot-messages');
+            const msg = document.createElement('div');
+            msg.className = `message ${sender === 'User' ? 'user-message' : 'bot-message'}`;
+            msg.textContent = text;
+
+            if (showMenu && sender === 'Bot') {
+                msg.innerHTML += `
+                    <div class="menu-options">
+                        <button class="menu-btn" onclick="handleMenuClick('1')">1. About</button>
+                        <button class="menu-btn" onclick="handleMenuClick('2')">2. Services</button>
+                        <button class="menu-btn" onclick="handleMenuClick('3')">3. Internships</button>
+                        <button class="menu-btn" onclick="handleMenuClick('4')">4. Contact</button>
+                        <button class="menu-btn" onclick="handleMenuClick('5')">5. Why Us</button>
+                    </div>
+                `;
+            }
+
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+    </script>
+</body>
+</html>
+
+
